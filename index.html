@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<title>Mini Klik Oyunu</title>
+<style>
+    body {
+        margin: 0;
+        background: #e6f1ff;
+        font-family: Arial, sans-serif;
+        text-align: center;
+    }
+
+    #game-container {
+        width: 100%;
+        max-width: 600px;
+        margin: 0 auto;
+        padding-top: 20px;
+    }
+
+    #character {
+        width: 240px;
+        transition: transform 0.3s;
+    }
+
+    .happy #mouth {
+        d: path("M60 120 Q100 160 140 120");
+    }
+
+    .sad #mouth {
+        d: path("M60 140 Q100 100 140 140");
+    }
+
+    #question-box {
+        background: white;
+        padding: 20px;
+        margin-top: 20px;
+        border-radius: 10px;
+        font-size: 22px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.15);
+    }
+
+    .option {
+        background: #fff;
+        border: 2px solid #4a7bd4;
+        padding: 15px;
+        margin: 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 20px;
+        transition: 0.2s;
+    }
+
+    .option:hover {
+        background: #d9e7ff;
+    }
+
+    #result {
+        font-size: 26px;
+        margin-top: 20px;
+        font-weight: bold;
+    }
+</style>
+</head>
+
+<body>
+<div id="game-container">
+
+    <!-- SVG ilə çəkilmiş oğlanın üz obrazı -->
+    <svg id="character" viewBox="0 0 200 200">
+        <!-- Baş -->
+        <circle cx="100" cy="100" r="70" fill="#ffe0b3" stroke="#c19a6b" stroke-width="3"></circle>
+
+        <!-- Saç -->
+        <path d="M40 70 Q100 10 160 70 Q140 30 100 30 Q60 30 40 70" fill="#3a2e2e"></path>
+
+        <!-- Gözlər -->
+        <circle cx="70" cy="100" r="8" fill="#000"></circle>
+        <circle cx="130" cy="100" r="8" fill="#000"></circle>
+
+        <!-- Qaşlar -->
+        <rect id="brow-left" x="55" y="80" width="30" height="6" rx="3" fill="#3a2e2e"></rect>
+        <rect id="brow-right" x="115" y="80" width="30" height="6" rx="3" fill="#3a2e2e"></rect>
+
+        <!-- Ağız (dinamik dəyişəcək) -->
+        <path id="mouth" d="M60 120 Q100 140 140 120" stroke="#a05a2c" stroke-width="5" fill="none"></path>
+    </svg>
+
+    <div id="question-box">Sual yüklənir...</div>
+    <div id="options"></div>
+    <div id="result"></div>
+
+</div>
+
+<script>
+const character = document.getElementById("character");
+const mouth = document.getElementById("mouth");
+const questionBox = document.getElementById("question-box");
+const optionsBox = document.getElementById("options");
+const resultBox = document.getElementById("result");
+
+let step = 0;
+
+const questions = [
+    {
+        question: "1. Hansı asertivliyi inkişaf etdirir?",
+        options: [
+            { text: "a) Salam, adım Faiqdir, mən çox yaxşı futbol oynayıram.", correct: true },
+            { text: "b) Salam, mən bura yeni gəlmişəm, harada əyləşim?", correct: false }
+        ]
+    },
+    {
+        question: "2. Hansı 'yox demək' məşqinə aiddir?",
+        options: [
+            { text: "a) Faiq, dərsə hazırsan? - Yox!", correct: false },
+            { text: "b) Faiq, biz dərsə girməyəcəyik, sən də gəlirsən? - Yox.", correct: true }
+        ]
+    },
+    {
+        question: "3. Hansı ad qoymaya qarşı düzgün reaksiyadır?",
+        options: [
+            { text: "a) Faiq, sən lap 4 gözsən ki! - ...", correct: false },
+            { text: "b) Faiq, sən lap 4 gözsən ki! - Belə olanda pis adamları daha yaxşı görürəm.", correct: true }
+        ]
+    }
+];
+
+function loadStep() {
+    resultBox.textContent = "";
+    character.classList.remove("happy", "sad");
+
+    if (step >= questions.length) {
+        questionBox.textContent = "Təbriklər! Bütün sualları tamamladın! 🎉";
+        optionsBox.innerHTML = "";
+        return;
+    }
+
+    const q = questions[step];
+    questionBox.textContent = q.question;
+
+    optionsBox.innerHTML = "";
+
+    q.options.forEach(opt => {
+        const btn = document.createElement("div");
+        btn.className = "option";
+        btn.textContent = opt.text;
+
+        btn.onclick = () => checkAnswer(opt.correct);
+
+        optionsBox.appendChild(btn);
+    });
+}
+
+function checkAnswer(isCorrect) {
+    if (isCorrect) {
+        character.classList.add("happy");
+        mouth.setAttribute("d", "M60 120 Q100 160 140 120");
+        resultBox.textContent = "Düzgün cavab! 👏";
+    } else {
+        character.classList.add("sad");
+        mouth.setAttribute("d", "M60 140 Q100 100 140 140");
+        resultBox.textContent = "Yanlış cavab 😕";
+    }
+
+    setTimeout(() => {
+        step++;
+        loadStep();
+        mouth.setAttribute("d", "M60 120 Q100 140 140 120");
+    }, 1500);
+}
+
+loadStep();
+</script>
+
+</body>
+</html>
